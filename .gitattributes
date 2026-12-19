@@ -1,0 +1,66 @@
+# ==========================================
+# Default Text File Handling
+# ==========================================
+
+* text=auto
+
+
+# ==========================================
+# Maven Wrapper
+# ==========================================
+
+/mvnw text eol=lf
+*.cmd text eol=crlf
+
+
+# ==========================================
+# Source Code and Configuration
+# ==========================================
+
+*.java text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.jsp text eol=lf
+*.xml text eol=lf
+*.json text eol=lf
+*.properties text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+
+
+# ==========================================
+# Windows Scripts
+# ==========================================
+
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+
+# ==========================================
+# Binary Files
+# ==========================================
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+*.jar binary
+*.war binary
+*.class binary
+*.exe binary
+*.dll binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
