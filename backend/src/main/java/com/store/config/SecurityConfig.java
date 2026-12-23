@@ -1,4 +1,3 @@
-
 package com.store.config;
 
 import com.store.filter.JwtAuthFilter;
@@ -19,6 +18,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import java.util.List;
+import org.springframework.security.config.Customizer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 
 @Configuration
 @EnableWebSecurity
@@ -31,8 +36,9 @@ public class SecurityConfig {
             JwtAuthFilter jwtAuthFilter,
             AuthenticationProvider authenticationProvider) throws Exception {
 
-        http
-            .csrf(csrf -> csrf.disable())
+    	http
+        .cors(Customizer.withDefaults())
+        .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
 
@@ -104,4 +110,17 @@ public class SecurityConfig {
 
         return configuration.getAuthenticationManager();
     }
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("*"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
 }

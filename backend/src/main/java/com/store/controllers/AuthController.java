@@ -29,7 +29,7 @@ public class AuthController {
 	
 	@GetMapping("/welcome")
 	public String welcome() {
-		return "Welcome this controller is no secure";
+		return "Welcome this controller is no secure";//lol
 	}
 	
 	@PostMapping("/register")
@@ -39,9 +39,16 @@ public class AuthController {
 	
 	@PostMapping("/generateToken")
 	public String generateToken(@RequestBody AuthRequest authRequest) {
-		Authentication authentication = authManager.authenticate(new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword()));
+		Authentication authentication = authManager.authenticate(
+				new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword()));
 		if (authentication.isAuthenticated()) {
-			return jwtService.generateToken(authRequest.getEmail());
+			String role = service.loadUserByUsername(authRequest.getEmail())
+					.getAuthorities()
+					.iterator()
+					.next()
+					.getAuthority()
+					.replace("ROLE_", "");
+			return jwtService.generateToken(authRequest.getEmail(), role);
 		} else {
 			throw new UsernameNotFoundException("Invalid User Request!");
 		}
