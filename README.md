@@ -10,10 +10,8 @@ This project was developed by **Kaung Satt Hein** and **Nyi Nyi Lin Thant** as a
 
 | Name | Role |
 |---|---|
-| **Kaung Satt Hein** | Developer & Presenter |
-| **Nyi Nyi Lin Thant** | Developer & Presentation Partner |
-
-*Team roles are listed collectively because the supplied project files do not specify an individual division of work.*
+| **Kaung Satt Hein** | Developer & Project Demonstrator |
+| **Nyi Nyi Lin Thant** | Developer & Powerpoint Presenter |
 
 ## Project Overview
 
@@ -380,8 +378,4 @@ For a presentation focused on the security implementation, a useful walkthrough 
 This sequence connects the JWT concepts to the actual code in the project.
 
 ---
-
-## Acknowledgements
-
-Developed collaboratively by **Kaung Satt Hein** and **Nyi Nyi Lin Thant** for a Spring Security/JWT presentation project completed within one week.
 
