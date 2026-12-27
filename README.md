@@ -379,7 +379,3 @@ This sequence connects the JWT concepts to the actual code in the project.
 
 ---
 
-## Acknowledgements
-
-Developed collaboratively by **Kaung Satt Hein** and **Nyi Nyi Lin Thant** for a Spring Security/JWT presentation project completed within one week.
-
