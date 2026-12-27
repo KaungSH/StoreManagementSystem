@@ -1,0 +1,21 @@
+.otp-card {
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    border-radius: 12px;
+}
+
+.otp-input {
+    font-size: 1.5rem;
+    letter-spacing: 0.5rem;
+    font-weight: 600;
+}
+
+.otp-description {
+    color: #6c757d;
+    line-height: 1.6;
+}
+
+.otp-resend {
+    font-size: 0.9rem;
+}

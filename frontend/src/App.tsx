@@ -1,79 +1,94 @@
-import { useEffect, useState } from 'react';
-import { Boxes, ShieldCheck, Users } from 'lucide-react';
-import { AppLayout } from './components/layout/AppLayout';
-import type { NavSection } from './components/layout/Sidebar';
-import { AuthPage } from './page/AuthPage';
-import { setAuthToken } from './services/storeApi';
-import type { AuthSession } from './types/store';
-import { ManagerDashboard } from './page/ManagerDashboard';
-import { OwnerDashboard } from './page/OwnerDashboard';
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 
-const SESSION_KEY = 'store_session';
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import PendingActivation from "./pages/auth/PendingActivation";
+import Home from "./pages/Home";
+import UserActivation from "./pages/users/UserActivation";
 
-export default function App() {
-  const [session, setSession] = useState<AuthSession | null>(() => {
-    const saved = localStorage.getItem(SESSION_KEY);
-    return saved ? (JSON.parse(saved) as AuthSession) : null;
-  });
-  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+import ProtectedRoute from "./routes/ProtectedRoute";
+import PendingRoute from "./routes/PendingRoute";
+import RoleRoute from "./routes/RoleRoute";
+import ProtectedLayout from "./components/ProtectedLayout";
+import VerifyEmail from "./pages/auth/VerifyEmail";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import NewPassword from "./pages/auth/NewPassword";
+import EditProfile from "./pages/users/EditProfile";
+import Fired from "./pages/auth/Fired";
+import EmployeeManagement from "./pages/users/EmployeeManagement";
+import SalaryRecords from "./pages/data/SalaryRecords";
+import Stores from "./pages/data/Stores";
+import MonthlyReports from "./pages/data/MonthlyReports";
+import AttendanceRecords from "./pages/data/AttendanceRecords";
+import Items from "./pages/data/Items";
+import { ForbiddenPage, NotFoundPage, ServerErrorPage } from "./pages/Errors";
+import Reports from "./pages/data/Reports";
 
-  useEffect(() => {
-    setAuthToken(session?.token ?? null);
-    if (session) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    } else {
-      localStorage.removeItem(SESSION_KEY);
-    }
-  }, [session]);
+function App() {
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
 
-  const handleLogout = () => {
-    setSession(null);
-    setActiveSection('dashboard');
-  };
-
-  if (!session) {
-    return <AuthPage onAuthenticated={setSession} />;
+  if (!isLoading && (user?.isFired || user?.role === "FIRED") && location.pathname !== "/fired") {
+    return <Navigate to="/fired" replace />;
   }
 
-  const sectionIcon =
-    activeSection === 'inventory' ? (
-      <Boxes className="h-5 w-5 text-teal-400" />
-    ) : activeSection === 'employees' ? (
-      <Users className="h-5 w-5 text-teal-400" />
-    ) : (
-      <ShieldCheck className="h-5 w-5 text-teal-400" />
-    );
-
   return (
-    <AppLayout
-      activeSection={activeSection}
-      onSelectSection={setActiveSection}
-      role={session.role}
-      userEmail={session.email}
-      onLogout={handleLogout}
-    >
-      {activeSection === 'dashboard' ? (
-        session.role === 'OWNER' ? (
-          <OwnerDashboard />
-        ) : (
-          <ManagerDashboard />
-        )
-      ) : (
-        <div className="rounded-xl border border-[#1E3238] bg-[#111E22] p-6 space-y-2">
-          <div className="flex items-center gap-2.5">
-            {sectionIcon}
-            <h1 className="text-xl font-semibold capitalize text-[#F1F5F9]">
-              {activeSection}
-            </h1>
-          </div>
-          <p className="text-sm text-[#94A3B8]">
-            Signed in as <strong className="text-[#F1F5F9]">{session.email}</strong>{' '}
-            <span className="ml-1 rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-xs font-medium text-teal-300">
-              {session.role}
-            </span>
-          </p>
-        </div>
-      )}
-    </AppLayout>
+    <Routes>
+      <Route path="/403" element={<ForbiddenPage />} />
+      <Route path="/500" element={<ServerErrorPage />} />
+      <Route path="/404" element={<NotFoundPage />} />
+      <Route path="/login" element={<Login />} />
+
+      <Route path="/register" element={<Register />} />
+
+      <Route path="/verify-email" element={<VerifyEmail />} />
+
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      <Route path="/reset-password/new" element={<NewPassword />} />
+
+      <Route path="/fired" element={<Fired />} />
+
+      <Route element={<PendingRoute />}>
+        <Route
+          path="/pending-activation"
+          element={<PendingActivation />}
+        />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedLayout />}>
+          <Route path="/home" element={<Home />} />
+
+          <Route path="/profile/edit" element={<EditProfile />} />
+          <Route path="/data/attendance-records" element={<AttendanceRecords />} />
+          <Route path="/data/items" element={<Items />} />
+
+          <Route element={<RoleRoute allowedRoles={["OWNER"]} />}>
+            <Route path="/users/manage" element={<EmployeeManagement />} />
+            <Route path="/data/salary-records" element={<SalaryRecords />} />
+            <Route path="/data/stores" element={<Stores />} />
+            <Route path="/data/monthly-reports" element={<MonthlyReports />} />
+            <Route path="/data/reports" element={<Reports />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={["OWNER", "MANAGER"]} />}>
+            <Route
+              path="/users/activation"
+              element={<UserActivation />}
+            />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   );
 }
+
+export default App;
