@@ -12,14 +12,23 @@ import lombok.ToString;
 
 @NoArgsConstructor
 @AllArgsConstructor
-@Getter @Setter @ToString
+@Getter
+@Setter
+@ToString
 public class UsersModel {
 
-   private String userId;
-   private String fullname;
-   private String email;
-   private String password;
-   private String profileImgPath;
-   private BigDecimal salary;
-   private Role role;
+    private String userId;
+    private String fullname;
+    private String email;
+
+    @ToString.Exclude
+    private String password;
+
+    private String profileImgPath;
+    private BigDecimal salary;
+    private Role role;
+    private Boolean isActive;
+    private Boolean isFired;
+    private String activatedBy;
+
 }

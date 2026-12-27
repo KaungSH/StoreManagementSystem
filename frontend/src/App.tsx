@@ -1,122 +1,94 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import PendingActivation from "./pages/auth/PendingActivation";
+import Home from "./pages/Home";
+import UserActivation from "./pages/users/UserActivation";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
+import PendingRoute from "./routes/PendingRoute";
+import RoleRoute from "./routes/RoleRoute";
+import ProtectedLayout from "./components/ProtectedLayout";
+import VerifyEmail from "./pages/auth/VerifyEmail";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import NewPassword from "./pages/auth/NewPassword";
+import EditProfile from "./pages/users/EditProfile";
+import Fired from "./pages/auth/Fired";
+import EmployeeManagement from "./pages/users/EmployeeManagement";
+import SalaryRecords from "./pages/data/SalaryRecords";
+import Stores from "./pages/data/Stores";
+import MonthlyReports from "./pages/data/MonthlyReports";
+import AttendanceRecords from "./pages/data/AttendanceRecords";
+import Items from "./pages/data/Items";
+import { ForbiddenPage, NotFoundPage, ServerErrorPage } from "./pages/Errors";
+import Reports from "./pages/data/Reports";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
+
+  if (!isLoading && (user?.isFired || user?.role === "FIRED") && location.pathname !== "/fired") {
+    return <Navigate to="/fired" replace />;
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
+      <Route path="/403" element={<ForbiddenPage />} />
+      <Route path="/500" element={<ServerErrorPage />} />
+      <Route path="/404" element={<NotFoundPage />} />
+      <Route path="/login" element={<Login />} />
 
-      <div className="ticks"></div>
+      <Route path="/register" element={<Register />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <Route path="/verify-email" element={<VerifyEmail />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      <Route path="/reset-password/new" element={<NewPassword />} />
+
+      <Route path="/fired" element={<Fired />} />
+
+      <Route element={<PendingRoute />}>
+        <Route
+          path="/pending-activation"
+          element={<PendingActivation />}
+        />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedLayout />}>
+          <Route path="/home" element={<Home />} />
+
+          <Route path="/profile/edit" element={<EditProfile />} />
+          <Route path="/data/attendance-records" element={<AttendanceRecords />} />
+          <Route path="/data/items" element={<Items />} />
+
+          <Route element={<RoleRoute allowedRoles={["OWNER"]} />}>
+            <Route path="/users/manage" element={<EmployeeManagement />} />
+            <Route path="/data/salary-records" element={<SalaryRecords />} />
+            <Route path="/data/stores" element={<Stores />} />
+            <Route path="/data/monthly-reports" element={<MonthlyReports />} />
+            <Route path="/data/reports" element={<Reports />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={["OWNER", "MANAGER"]} />}>
+            <Route
+              path="/users/activation"
+              element={<UserActivation />}
+            />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
 }
 
-export default App
+export default App;

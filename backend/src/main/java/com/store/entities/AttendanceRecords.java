@@ -42,7 +42,7 @@ public class AttendanceRecords {
     @Column(name = "arrived_at", nullable = false)
     private LocalTime arrivedAt;
 
-    @Column(name = "leaved_at", nullable = true, insertable = false)
+    @Column(name = "leaved_at", nullable = true)
     private LocalTime leavedAt;
 
     @Column(name = "date", nullable = false)

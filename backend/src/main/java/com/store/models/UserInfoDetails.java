@@ -14,29 +14,34 @@ public class UserInfoDetails implements UserDetails {
 	
 	private static final long serialVersionUID = 1L;
 	
-	private String username;
-	private String password;
-	private List<GrantedAuthority> authorities;
+	private Users user;
 	
 	public UserInfoDetails(Users user) {
-		this.username = user.getEmail();
-		this.password = user.getPassword();
-		this.authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+		this.user = user;
 	}
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		return authorities;
+
+        if (Boolean.TRUE.equals(user.getIsFired())) {
+            return List.of(new SimpleGrantedAuthority("ROLE_FIRED"));
+        }
+
+	    if (!Boolean.TRUE.equals(user.getIsActive())) {
+	        return List.of(new SimpleGrantedAuthority("ROLE_PENDING"));
+	    }
+
+	    return List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
 	}
 
 	@Override
 	public @Nullable String getPassword() {
-		return password;
+		return user.getPassword();
 	}
 
 	@Override
 	public String getUsername() {
-		return username;
+		return user.getEmail();
 	}
 	
 	@Override
@@ -56,7 +61,7 @@ public class UserInfoDetails implements UserDetails {
 
 	@Override
 	public boolean isEnabled() {
-	    return true;
+	    return Boolean.TRUE.equals(user.getEmailVerified());
 	}
 
 }

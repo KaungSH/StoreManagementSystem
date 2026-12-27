@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JasperReports 7.x JRXML. Compatible target: JasperReports Library 7.0.8. -->
+<jasperReport name="monthly_report" language="java"
+              pageWidth="842" pageHeight="595" orientation="Landscape"
+              columnWidth="802" leftMargin="20" rightMargin="20"
+              topMargin="24" bottomMargin="24">
+
+    <parameter name="REPORT_TITLE" class="java.lang.String"/>
+    <parameter name="GENERATED_AT" class="java.util.Date"/>
+
+    <field name="storeName" class="java.lang.String"/>
+    <field name="month" class="java.lang.String"/>
+    <field name="year" class="java.lang.Number"/>
+    <field name="finalBudget" class="java.math.BigDecimal"/>
+    <field name="monthExpenses" class="java.math.BigDecimal"/>
+    <field name="monthIncomes" class="java.math.BigDecimal"/>
+    <field name="monthNetIncomes" class="java.math.BigDecimal"/>
+    <field name="reportedAt" class="java.time.LocalDateTime"/>
+    <field name="reportedBy" class="java.lang.String"/>
+
+    <variable name="TotalBudget" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{finalBudget} == null ? java.math.BigDecimal.ZERO : $F{finalBudget}]]></expression>
+    </variable>
+    <variable name="TotalExpenses" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{monthExpenses} == null ? java.math.BigDecimal.ZERO : $F{monthExpenses}]]></expression>
+    </variable>
+    <variable name="TotalIncomes" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{monthIncomes} == null ? java.math.BigDecimal.ZERO : $F{monthIncomes}]]></expression>
+    </variable>
+    <variable name="TotalNetIncomes" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{monthNetIncomes} == null ? java.math.BigDecimal.ZERO : $F{monthNetIncomes}]]></expression>
+    </variable>
+
+    <title height="92">
+        <element kind="staticText" x="0" y="0" width="802" height="20" fontName="SansSerif" fontSize="10.0" bold="true" forecolor="#2458A6" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[OJT MINI MART]]></text></element>
+        <element kind="textField" x="0" y="25" width="802" height="32" fontName="SansSerif" fontSize="20.0" bold="true" forecolor="#173B70" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{REPORT_TITLE} == null || $P{REPORT_TITLE}.trim().isEmpty() ? "MONTHLY FINANCIAL REPORT" : $P{REPORT_TITLE}]]></expression></element>
+        <element kind="staticText" x="0" y="59" width="802" height="16" fontName="SansSerif" fontSize="8.0" forecolor="#7B8798" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Monthly store budget, income and expense overview]]></text></element>
+        <element kind="staticText" x="520" y="77" width="82" height="12" fontName="SansSerif" fontSize="8.0" forecolor="#7B8798" hTextAlign="Right"><text><![CDATA[Generated:]]></text></element>
+        <element kind="textField" x="602" y="77" width="200" height="12" pattern="dd MMM yyyy, hh:mm a" fontName="SansSerif" fontSize="8.0" forecolor="#7B8798" hTextAlign="Right"><expression><![CDATA[$P{GENERATED_AT}]]></expression></element>
+        <element kind="line" x="0" y="91" width="802" height="1" forecolor="#DCE3ED"/>
+    </title>
+
+    <columnHeader height="38">
+        <element kind="staticText" x="0" y="2" width="115" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Store]]></text></element>
+        <element kind="staticText" x="115" y="2" width="75" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Month]]></text></element>
+        <element kind="staticText" x="190" y="2" width="45" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Year]]></text></element>
+        <element kind="staticText" x="235" y="2" width="100" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Final Budget]]></text></element>
+        <element kind="staticText" x="335" y="2" width="100" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Expenses]]></text></element>
+        <element kind="staticText" x="435" y="2" width="100" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Incomes]]></text></element>
+        <element kind="staticText" x="535" y="2" width="105" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Net Income]]></text></element>
+        <element kind="staticText" x="640" y="2" width="92" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Reported At]]></text></element>
+        <element kind="staticText" x="732" y="2" width="70" height="34" mode="Opaque" backcolor="#173B70" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Reported By]]></text></element>
+    </columnHeader>
+
+    <detail>
+        <band height="32">
+            <element kind="rectangle" x="0" y="0" width="802" height="32" mode="Opaque" backcolor="#F5F7FB"><pen lineWidth="0.0"/></element>
+            <element kind="textField" x="5" y="1" width="108" height="30" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{storeName}]]></expression></element>
+            <element kind="textField" x="115" y="1" width="75" height="30" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{month}]]></expression></element>
+            <element kind="textField" x="190" y="1" width="45" height="30" pattern="0" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{year}]]></expression></element>
+            <element kind="textField" x="235" y="1" width="100" height="30" pattern="#,##0.00" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{finalBudget}]]></expression></element>
+            <element kind="textField" x="335" y="1" width="100" height="30" pattern="#,##0.00" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{monthExpenses}]]></expression></element>
+            <element kind="textField" x="435" y="1" width="100" height="30" pattern="#,##0.00" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{monthIncomes}]]></expression></element>
+            <element kind="textField" x="535" y="1" width="105" height="30" pattern="#,##0.00" fontName="SansSerif" fontSize="8.0" forecolor="#202B3C" hTextAlign="Right" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{monthNetIncomes}]]></expression></element>
+            <element kind="textField" x="640" y="1" width="92" height="30" pattern="dd MMM yyyy" fontName="SansSerif" fontSize="7.5" forecolor="#202B3C" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{reportedAt}]]></expression></element>
+            <element kind="textField" x="732" y="1" width="70" height="30" fontName="SansSerif" fontSize="7.5" forecolor="#202B3C" hTextAlign="Center" vTextAlign="Middle" blankWhenNull="true"><expression><![CDATA[$F{reportedBy}]]></expression></element>
+            <element kind="line" x="0" y="31" width="802" height="1" forecolor="#E3E8F0"/>
+        </band>
+    </detail>
+
+    <summary height="112">
+        <element kind="line" x="0" y="10" width="802" height="1" forecolor="#DCE3ED"/>
+        <element kind="staticText" x="0" y="20" width="802" height="20" fontName="SansSerif" fontSize="11.0" bold="true" forecolor="#173B70"><text><![CDATA[FINANCIAL SUMMARY]]></text></element>
+        <element kind="staticText" x="0" y="52" width="125" height="16" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#202B3C"><text><![CDATA[Total Final Budget]]></text></element>
+        <element kind="textField" x="125" y="52" width="110" height="16" pattern="#,##0.00" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#2458A6"><expression><![CDATA[$V{TotalBudget}]]></expression></element>
+        <element kind="staticText" x="275" y="52" width="105" height="16" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#202B3C"><text><![CDATA[Total Expenses]]></text></element>
+        <element kind="textField" x="380" y="52" width="110" height="16" pattern="#,##0.00" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#2458A6"><expression><![CDATA[$V{TotalExpenses}]]></expression></element>
+        <element kind="staticText" x="530" y="52" width="100" height="16" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#202B3C"><text><![CDATA[Total Incomes]]></text></element>
+        <element kind="textField" x="630" y="52" width="150" height="16" pattern="#,##0.00" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#2458A6" hTextAlign="Right"><expression><![CDATA[$V{TotalIncomes}]]></expression></element>
+        <element kind="staticText" x="0" y="80" width="125" height="16" fontName="SansSerif" fontSize="9.0" bold="true" forecolor="#202B3C"><text><![CDATA[Total Net Income]]></text></element>
+        <element kind="textField" x="125" y="80" width="110" height="16" pattern="#,##0.00" fontName="SansSerif" fontSize="10.0" bold="true" forecolor="#2458A6"><expression><![CDATA[$V{TotalNetIncomes}]]></expression></element>
+    </summary>
+
+    <pageFooter height="22">
+        <element kind="line" x="0" y="0" width="802" height="1" forecolor="#DCE3ED"/>
+        <element kind="staticText" x="0" y="5" width="500" height="14" fontName="SansSerif" fontSize="8.0" forecolor="#7B8798"><text><![CDATA[OJT MINI MART  |  Internal Management Report]]></text></element>
+        <element kind="textField" x="702" y="5" width="100" height="14" fontName="SansSerif" fontSize="8.0" forecolor="#7B8798" hTextAlign="Right"><expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression></element>
+    </pageFooter>
+</jasperReport>

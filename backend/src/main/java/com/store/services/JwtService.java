@@ -1,3 +1,4 @@
+
 package com.store.services;
 
 import java.util.Date;
@@ -18,20 +19,34 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    private static final long TOKEN_EXPIRATION = 1000L * 60 * 30;
-
     private final SecretKey signingKey;
+    private final long tokenExpiration;
 
-    public JwtService(@Value("${jwt.secret}") String secret) {
+    public JwtService(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") long tokenExpiration) {
+    	
+    	System.out.println("secret : " + secret);
+
         byte[] keyBytes = Decoders.BASE64.decode(secret);
+
         this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+        this.tokenExpiration = tokenExpiration;
     }
 
     public String generateToken(String email) {
+
+        Date issuedAt = new Date();
+        Date expiration = new Date(
+                issuedAt.getTime() + tokenExpiration
+        );
+        
+        
+
         return Jwts.builder()
                 .subject(email)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + TOKEN_EXPIRATION))
+                .issuedAt(issuedAt)
+                .expiration(expiration)
                 .signWith(signingKey)
                 .compact();
     }
@@ -49,10 +64,12 @@ public class JwtService {
             Function<Claims, T> claimsResolver) {
 
         Claims claims = extractAllClaims(token);
+
         return claimsResolver.apply(claims);
     }
 
     private Claims extractAllClaims(String token) {
+
         return Jwts.parser()
                 .verifyWith(signingKey)
                 .build()
@@ -60,13 +77,17 @@ public class JwtService {
                 .getPayload();
     }
 
-    public boolean validateToken(String token, UserDetails userDetails) {
+    public boolean validateToken(
+            String token,
+            UserDetails userDetails) {
+
         try {
             String username = extractUsername(token);
 
             return username.equals(userDetails.getUsername());
 
         } catch (JwtException | IllegalArgumentException e) {
+
             return false;
         }
     }

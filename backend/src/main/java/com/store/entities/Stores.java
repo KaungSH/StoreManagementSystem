@@ -49,6 +49,6 @@ public class Stores {
 
   @ToString.Exclude
   @ManyToOne
-  @JoinColumn(name = "manager", referencedColumnName = "user_id", nullable = false)
+  @JoinColumn(name = "manager", referencedColumnName = "user_id", nullable = true)
   private Users manager;
 }

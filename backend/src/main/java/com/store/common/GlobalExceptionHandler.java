@@ -1,14 +1,14 @@
-
 package com.store.common;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.store.exceptions.UserNotFoundException;
@@ -19,38 +19,59 @@ import com.store.response.APIResponseBuilder;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<APIResponse<Void>> handleNotFoundError(UserNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(APIResponseBuilder.error(HttpStatus.NOT_FOUND.value(), "Student Not Found!"));
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<APIResponse<Void>> handleInternalServerError(Exception ex) {
-        Map<String, String> response = new HashMap<String, String>();
-        response.put("error", "Internal Server Error");
-        response.put("message", ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(APIResponseBuilder.error(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Internal Server Error!"));
+    public ResponseEntity<APIResponse<Void>> handleUserNotFound(UserNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, "User not found.");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<APIResponse<Void>> handleNoResourceFoundError(NoResourceFoundException ex) {
-        Map<String, String> response = new HashMap<String, String>();
-        response.put("error", "No Such Resource Found");
-        response.put("message", ex.getMessage());
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(APIResponseBuilder.error(HttpStatus.NOT_FOUND.value(), "Resource Not Found!"));
+    public ResponseEntity<APIResponse<Void>> handleMissingResource(NoResourceFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, "Resource not found.");
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<APIResponse<Void>> handleUsernameNotFoundError(UsernameNotFoundException ex) {
-        Map<String, String> response = new HashMap<String, String>();
-        response.put("error", "No Such User Found");
-        response.put("message", ex.getMessage());
+    public ResponseEntity<APIResponse<Void>> handleUsernameNotFound(UsernameNotFoundException ex) {
+        return error(HttpStatus.NOT_FOUND, "User not found.");
+    }
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(APIResponseBuilder.error(HttpStatus.NOT_FOUND.value(), "User Not Found!"));
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<APIResponse<Void>> handleResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String message = ex.getReason() == null ? status.getReasonPhrase() : ex.getReason();
+        return error(status, message);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<APIResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+            .map(field -> field.getDefaultMessage())
+            .filter(value -> value != null && !value.isBlank())
+            .findFirst().orElse("Please check the submitted information.");
+        return error(HttpStatus.BAD_REQUEST, message);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<APIResponse<Void>> handleBadRequest(IllegalArgumentException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage() == null ? "Invalid request." : ex.getMessage());
+    }
+
+    @SuppressWarnings("deprecation")
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<APIResponse<Void>> handleUploadSize(MaxUploadSizeExceededException ex) {
+        return error(HttpStatus.PAYLOAD_TOO_LARGE, "The uploaded file is too large.");
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<APIResponse<Void>> handleDisabled(DisabledException ex) {
+        return error(HttpStatus.FORBIDDEN, "Your account is not currently allowed to sign in.");
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<APIResponse<Void>> handleUnexpected(Exception ex) {
+        // Do not expose database, filesystem, or implementation details to API clients.
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong. Please try again later.");
+    }
+
+    private ResponseEntity<APIResponse<Void>> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(APIResponseBuilder.error(status.value(), message));
     }
 }
